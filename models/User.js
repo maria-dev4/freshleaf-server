@@ -1,0 +1,31 @@
+import mongoose from "mongoose";
+
+const userSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    password: { type: String, select: false },
+    photoURL: { type: String, default: "" },
+    role: {
+      type: String,
+      enum: ["customer", "manager", "admin"],
+      default: "customer",
+    },
+    storeName: { type: String, default: "" },
+    isActive: { type: Boolean, default: true },
+    provider: {
+      type: String,
+      enum: ["credentials", "google"],
+      default: "credentials",
+    },
+  },
+  { timestamps: true },
+);
+
+export default mongoose.model("User", userSchema);
