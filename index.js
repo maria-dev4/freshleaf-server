@@ -9,6 +9,8 @@ import mongoSanitize from "express-mongo-sanitize";
 import rateLimit from "express-rate-limit";
 import authRoutes from "./routes/auth.js";
 import productRoutes from "./routes/products.js";
+import cartRoutes from "./routes/cart.js";
+import wishlistRoutes from "./routes/wishlist.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -27,6 +29,8 @@ app.get("/", (req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
+app.use("/api/cart", cartRoutes);
+app.use("/api/wishlist", wishlistRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
