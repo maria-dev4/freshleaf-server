@@ -1,4 +1,5 @@
 import { Router } from "express";
+import Store from "../models/Store.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import rateLimit from "express-rate-limit";
@@ -73,6 +74,9 @@ router.post("/register", authLimiter, async (req, res) => {
     role,
     storeName: role === "manager" ? `${name}'s Store` : "",
   });
+  if (role === "manager") {
+    await Store.create({ name: user.storeName, manager: user._id });
+  }
   res
     .status(201)
     .json({ message: "Registration successful", user: publicUser(user) });
