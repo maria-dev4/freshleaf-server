@@ -24,6 +24,8 @@ const userSchema = new mongoose.Schema(
       enum: ["credentials", "google"],
       default: "credentials",
     },
+    resetTokenHash: { type: String, select: false },
+    resetExpires: { type: Date, select: false },
   },
   { timestamps: true },
 );
