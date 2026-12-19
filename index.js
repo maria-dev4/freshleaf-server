@@ -11,6 +11,11 @@ import authRoutes from "./routes/auth.js";
 import productRoutes from "./routes/products.js";
 import cartRoutes from "./routes/cart.js";
 import wishlistRoutes from "./routes/wishlist.js";
+import orderRoutes from "./routes/orders.js";
+import statsRoutes from "./routes/stats.js";
+import adminRoutes from "./routes/admin.js";
+import profileRoutes from "./routes/profile.js";
+import uploadRoutes from "./routes/upload.js";
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -21,7 +26,7 @@ app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 app.use(mongoSanitize());
-app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300 }));
+app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 600 }));
 
 app.get("/", (req, res) => {
   res.json({ message: "FreshLeaf server is running" });
@@ -31,6 +36,11 @@ app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/orders", orderRoutes);
+app.use("/api/stats", statsRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/profile", profileRoutes);
+app.use("/api/upload", uploadRoutes);
 
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
