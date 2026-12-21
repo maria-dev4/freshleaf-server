@@ -10,6 +10,7 @@ const ai = process.env.GEMINI_API_KEY
   ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
   : null;
 const modelName = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+const fallbackModels = ["gemini-3.5-flash-lite", "gemini-flash-latest"];
 
 router.use(verifyToken);
 router.use(
@@ -78,6 +79,38 @@ Rules:
 Catalogue (id | name | category | unit | price | stock | store):
 ${catalogue}`;
 
+const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const generate = async (messages, instruction) => {
+  const models = [...new Set([modelName, ...fallbackModels])];
+  let lastError;
+  for (const model of models) {
+    try {
+      return await ai.models.generateContent({
+        model,
+        contents: messages.map((message) => ({
+          role: message.role,
+          parts: [{ text: message.text }],
+        })),
+        config: {
+          systemInstruction: instruction,
+          responseMimeType: "application/json",
+          responseSchema,
+          temperature: 0.6,
+          maxOutputTokens: 4096,
+        },
+      });
+    } catch (error) {
+      lastError = error;
+      const status = Number(error?.status || error?.code);
+      console.error("Gemini error:", model, status, error?.message);
+      if (status === 429) throw error;
+      await pause(500);
+    }
+  }
+  throw lastError;
+};
+
 router.post("/chat", async (req, res) => {
   if (!ai) {
     return res
@@ -103,33 +136,24 @@ router.post("/chat", async (req, res) => {
     })
     .join("\n");
 
-  let output
+  let output;
   try {
-    const response = await ai.models.generateContent({
-      model: modelName,
-      contents: parsed.data.messages.map((message) => ({
-        role: message.role,
-        parts: [{ text: message.text }],
-      })),
-      config: {
-        systemInstruction: systemPrompt(lines),
-        responseMimeType: 'application/json',
-        responseSchema,
-        temperature: 0.6,
-        maxOutputTokens: 4096,
-      },
-    })
-    output = JSON.parse(response.text)
+    const response = await generate(parsed.data.messages, systemPrompt(lines));
+    output = JSON.parse(response.text);
   } catch (error) {
-    const status = Number(error?.status || error?.code)
-    console.error('Gemini error:', status, error?.message)
+    const status = Number(error?.status || error?.code);
     if (status === 429) {
       return res.status(429).json({
-        message: 'The assistant has reached its usage limit. Please try again in a minute.',
-      })
+        message:
+          "The assistant has reached its usage limit. Please try again in a minute.",
+      });
     }
-    return res.status(502).json({ message: 'The assistant could not answer right now. Please try again.' })
-  }
+    if (status === 503) {
+      return res.status(503).json({
+        message:
+          "The assistant is very busy right now. Please try again in a moment.",
+      });
+    }
     return res
       .status(502)
       .json({
