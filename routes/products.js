@@ -22,7 +22,13 @@ const productSchema = z
   .object({
     name: z.string().trim().min(2, "Name is too short").max(80),
     description: z.string().trim().min(10, "Description is too short").max(600),
-    image: z.string().trim().url("Enter a valid image URL"),
+    image: z
+      .string()
+      .trim()
+      .refine(
+        (value) => /^https?:\/\//.test(value) || value.startsWith("/products/"),
+        "Enter a valid image URL",
+      ),
     category: z.enum(CATEGORIES),
     unit: z.string().trim().min(1, "Unit is required").max(20),
     price: z.coerce.number().positive("Price must be greater than 0"),

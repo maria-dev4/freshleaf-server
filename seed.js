@@ -45,6 +45,17 @@ const storeByCategory = {
   "Dairy & Eggs": 2,
 };
 
+const categoryImages = {
+  Vegetables: "/products/vegetables.jpg",
+  "Fresh Fruits": "/products/fruits.jpg",
+  "Meat & Fish": "/products/meat-fish.jpg",
+  "Dairy & Eggs": "/products/dairy-eggs.jpg",
+  "Rice & Essentials": "/products/rice-essentials.jpg",
+  "Snacks & Beverages": "/products/snacks-beverages.jpg",
+  Bakery: "/products/bakery.jpg",
+  "Household Essentials": "/products/household.jpg",
+};
+
 const items = [
   ["Fresh Tomato", "Vegetables", "1 kg", 80, 65, 60, "tomato"],
   ["Potato", "Vegetables", "1 kg", 45, 0, 120, "potato"],
@@ -142,7 +153,7 @@ const run = async () => {
       return {
         name,
         description: `${name} from our partner store, carefully selected for freshness and quality. Sold per ${unit}.`,
-        image: `https://loremflickr.com/600/600/${keyword}?lock=${index + 1}`,
+        image: categoryImages[category],
         category,
         unit,
         price,
