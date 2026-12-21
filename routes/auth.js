@@ -164,6 +164,10 @@ router.post("/google", authLimiter, async (req, res) => {
   }
 
   let user = await User.findOne({ email: payload.email.toLowerCase() });
+  if (user && !["customer", "manager", "admin"].includes(user.role)) {
+    user.role = "customer";
+    await user.save();
+  }
   if (!user) {
     const role = parsed.data.role;
     const name = payload.name || payload.email.split("@")[0];

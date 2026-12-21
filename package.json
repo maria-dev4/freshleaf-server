@@ -4,10 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "seed": "node seed.js",
-    "start": "node index.js",
-    "dev": "nodemon index.js"
-  },
+  "start": "node index.js",
+  "dev": "nodemon index.js",
+  "seed": "node seed.js"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",

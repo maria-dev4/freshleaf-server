@@ -234,7 +234,7 @@ router.post("/checkout", allowRoles("customer"), async (req, res) => {
     const currency = (process.env.STRIPE_CURRENCY || "bdt").toLowerCase();
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
-      payment_method_types: ["card"],
+      allowed_payment_method_types: ["card"],
       customer_email: req.user.email,
       client_reference_id: String(req.user._id),
       line_items: orders.map((order) => ({

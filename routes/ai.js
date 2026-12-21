@@ -9,7 +9,7 @@ const router = Router();
 const ai = process.env.GEMINI_API_KEY
   ? new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
   : null;
-const modelName = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+const modelName = process.env.GEMINI_MODEL || "gemini-3.5-flash";
 
 router.use(verifyToken);
 router.use(
@@ -103,7 +103,7 @@ router.post("/chat", async (req, res) => {
     })
     .join("\n");
 
-  let output;
+  let output
   try {
     const response = await ai.models.generateContent({
       model: modelName,
@@ -113,22 +113,23 @@ router.post("/chat", async (req, res) => {
       })),
       config: {
         systemInstruction: systemPrompt(lines),
-        responseMimeType: "application/json",
+        responseMimeType: 'application/json',
         responseSchema,
         temperature: 0.6,
-        maxOutputTokens: 1024,
+        maxOutputTokens: 4096,
       },
-    });
-    output = JSON.parse(response.text);
+    })
+    output = JSON.parse(response.text)
   } catch (error) {
-    const status = Number(error?.status || error?.code);
-    console.error("Gemini error:", error?.message);
+    const status = Number(error?.status || error?.code)
+    console.error('Gemini error:', status, error?.message)
     if (status === 429) {
       return res.status(429).json({
-        message:
-          "The assistant has reached its usage limit. Please try again in a minute.",
-      });
+        message: 'The assistant has reached its usage limit. Please try again in a minute.',
+      })
     }
+    return res.status(502).json({ message: 'The assistant could not answer right now. Please try again.' })
+  }
     return res
       .status(502)
       .json({
