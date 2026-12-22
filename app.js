@@ -6,7 +6,7 @@ import helmet from "helmet";
 import mongoose from "mongoose";
 import cookieParser from "cookie-parser";
 import mongoSanitize from "express-mongo-sanitize";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from 'express-rate-limit';
 import authRoutes from "./routes/auth.js";
 import productRoutes from "./routes/products.js";
 import cartRoutes from "./routes/cart.js";
