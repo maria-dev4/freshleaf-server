@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { rateLimit } from "express-rate-limit";
+import rateLimit from "express-rate-limit";
 import { GoogleGenAI, Type } from "@google/genai";
 import { z } from "zod";
 import Product from "../models/Product.js";
@@ -81,36 +81,59 @@ Catalogue (id | name | category | unit | price | stock | store):
 ${catalogue}`;
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const withTimeout = (promise, ms) =>
+  Promise.race([
+    promise,
+    new Promise((_, reject) =>
+      setTimeout(
+        () => reject(Object.assign(new Error("Timed out"), { status: 504 })),
+        ms,
+      ),
+    ),
+  ]);
+
 const retryable = (status) => !status || [500, 502, 503, 504].includes(status);
 
+const TOTAL_BUDGET = 24000;
+
 const generate = async (messages, instruction) => {
+  const started = Date.now();
   const models = [...new Set([modelName, ...fallbackModels])];
   let firstError;
   for (const model of models) {
-    const attempts = model === modelName ? 3 : 2;
+    const attempts = model === modelName ? 2 : 1;
     for (let attempt = 1; attempt <= attempts; attempt++) {
+      const left = TOTAL_BUDGET - (Date.now() - started);
+      if (left < 3000)
+        throw (
+          firstError || Object.assign(new Error("Out of time"), { status: 504 })
+        );
       try {
-        return await ai.models.generateContent({
-          model,
-          contents: messages.map((message) => ({
-            role: message.role,
-            parts: [{ text: message.text }],
-          })),
-          config: {
-            systemInstruction: instruction,
-            responseMimeType: "application/json",
-            responseSchema,
-            temperature: 0.6,
-            maxOutputTokens: 4096,
-          },
-        });
+        return await withTimeout(
+          ai.models.generateContent({
+            model,
+            contents: messages.map((message) => ({
+              role: message.role,
+              parts: [{ text: message.text }],
+            })),
+            config: {
+              systemInstruction: instruction,
+              responseMimeType: "application/json",
+              responseSchema,
+              temperature: 0.6,
+              maxOutputTokens: 4096,
+            },
+          }),
+          Math.min(12000, left),
+        );
       } catch (error) {
         const status = Number(error?.status || error?.code);
         console.error("Gemini error:", model, attempt, status, error?.message);
         if (!firstError) firstError = error;
         if (status === 429) throw error;
         if (!retryable(status)) break;
-        await pause(600 * attempt);
+        await pause(500);
       }
     }
   }
@@ -168,7 +191,7 @@ router.post("/chat", async (req, res) => {
           "The assistant has reached its usage limit. Please try again in a minute.",
       });
     }
-    if (status === 503) {
+    if (status === 503 || status === 504) {
       return res.status(503).json({
         message:
           "The assistant is very busy right now. Please try again in a moment.",
