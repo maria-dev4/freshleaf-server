@@ -1,28 +1,52 @@
-# FreshLeaf (Server)
+# 🥬 FreshLeaf – Backend API
 
-REST API for FreshLeaf, an online grocery marketplace and delivery platform. It handles authentication, role based authorization, products, carts, orders, Stripe payments, dashboard analytics and the Gemini powered grocery assistant.
+REST API for FreshLeaf, a full-stack online grocery marketplace. It powers authentication, product management, shopping carts, orders, payments, dashboards, and AI-powered grocery assistance.
 
-**Live API:** SERVER_LIVE_URL
-**Client repository:** CLIENT_REPO
+### 🌐 Live API & Repositories
+- **Live API:** https://freshleaf-server.vercel.app
+- **Client Repository:** https://github.com/maria-dev4/freshleaf-client
+- **Server Repository:** https://github.com/maria-dev4/freshleaf-server
+- **Live Client:** https://freshleaf-client.vercel.app
 
-## Key features
+### ✨ Key Features
+- JWT authentication with httpOnly cookies and bcrypt password hashing.
+- Google sign-in and email-based password reset.
+- Role-based authorization for Customers, Store Managers, and Admins.
+- Product search, filtering, sorting, and pagination.
+- Cart, wishlist, checkout, and stock management.
+- Cash on Delivery and Stripe payment integration.
+- Order management and transaction records.
+- Dashboard analytics using MongoDB aggregation.
+- AI Grocery Assistant powered by Google Gemini.
+- Security with Helmet, rate limiting, CORS, input validation, and NoSQL injection protection.
 
-- Custom JWT authentication with httpOnly cookies, bcrypt password hashing, Google sign-in and password reset by email
-- Role based authorization for customers, store managers and admins, managers only access their own store data
-- Product API with search, filters, sorting and pagination
-- Cart, wishlist, checkout with server side price calculation and stock reservation
-- Cash on Delivery and Stripe Checkout, transaction records and order status flow
-- MongoDB aggregation pipelines for dashboard statistics
-- Gemini AI assistant endpoint with a grocery focused system prompt
-- Security: helmet, rate limiting, CORS, NoSQL injection protection, zod input validation
+### 🛠️ Tech Stack
+**Backend:** Node.js, Express.js, MongoDB, Mongoose.
 
-## npm packages used
+**Authentication:** JWT, bcryptjs, Google OAuth.
 
-express, mongoose, cors, dotenv, helmet, express-rate-limit, express-mongo-sanitize, bcryptjs, jsonwebtoken, cookie-parser, zod, express-async-errors, stripe, multer, @google/genai, google-auth-library, nodemailer, nodemon (dev)
+**Integrations:** Stripe, Google Gemini, Nodemailer.
 
-## Run locally
+**Security:** Helmet, Zod, Express Rate Limit, MongoDB Sanitization.
 
-1. `npm install`
-2. Copy `.env.example` to `.env` and fill in the values
-3. `npm run seed` to create demo stores, products, an admin and managers
-4. `npm run dev`
+### 📦 NPM Packages
+Express, Mongoose, CORS, Dotenv, Helmet, Express Rate Limit, Express Mongo Sanitize, Bcryptjs, JSON Web Token, Cookie Parser, Zod, Stripe, Multer, Google GenAI, Google Auth Library, Nodemailer.
+
+### 🚀 Run Locally
+
+```bash
+git clone https://github.com/maria-dev4/freshleaf-server.git
+cd freshleaf-server
+npm install
+```
+
+Configure your `.env` file using `.env.example`, then run:
+
+```bash
+npm run seed
+npm run dev
+```
+
+---
+
+**Developed by Maria** | Junior Full-Stack Developer
