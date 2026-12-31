@@ -9,7 +9,7 @@ REST API for FreshLeaf, a full-stack online grocery marketplace. It powers authe
 - **Live Client:** https://freshleaf-client.vercel.app
 
 ### ✨ Key Features
-- JWT authentication with httpOnly cookies and bcrypt password hashing.
+- Authentication with Better Auth (email/password and Google sign-in, session cookies, role-based authorization for customers, store managers and admins).
 - Google sign-in and email-based password reset.
 - Role-based authorization for Customers, Store Managers, and Admins.
 - Product search, filtering, sorting, and pagination.
@@ -23,14 +23,14 @@ REST API for FreshLeaf, a full-stack online grocery marketplace. It powers authe
 ### 🛠️ Tech Stack
 **Backend:** Node.js, Express.js, MongoDB, Mongoose.
 
-**Authentication:** JWT, bcryptjs, Google OAuth.
+**Authentication:** Better Auth, bcryptjs, Google OAuth.
 
 **Integrations:** Stripe, Google Gemini, Nodemailer.
 
 **Security:** Helmet, Zod, Express Rate Limit, MongoDB Sanitization.
 
 ### 📦 NPM Packages
-Express, Mongoose, CORS, Dotenv, Helmet, Express Rate Limit, Express Mongo Sanitize, Bcryptjs, JSON Web Token, Cookie Parser, Zod, Stripe, Multer, Google GenAI, Google Auth Library, Nodemailer.
+Express, Mongoose, CORS, Dotenv, Helmet, Express Rate Limit, Express Mongo Sanitize, Bcryptjs, better-auth, Cookie Parser, Zod, Stripe, Multer, Google GenAI, mongodb, Nodemailer.
 
 ### 🚀 Run Locally
 
@@ -40,7 +40,15 @@ cd freshleaf-server
 npm install
 ```
 
-Configure your `.env` file using `.env.example`, then run:
+Configure your `.env` file using `.env.example` with:
+
+```env
+BETTER_AUTH_SECRET=
+BETTER_AUTH_URL=http://localhost:5000
+GOOGLE_CLIENT_SECRET=
+```
+
+Then run:
 
 ```bash
 npm run seed
