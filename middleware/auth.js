@@ -1,21 +1,40 @@
-import jwt from "jsonwebtoken";
+import { fromNodeHeaders } from "better-auth/node";
 import User from "../models/User.js";
+import { initAuth } from "../auth.js";
+
+const hasSessionCookie = (cookieHeader = "") =>
+  /(?:^|;\s*)(?:__Secure-)?better-auth\.session_token=/.test(cookieHeader);
 
 export const verifyToken = async (req, res, next) => {
-  const token = req.cookies.token;
-  if (!token) {
-    return res.status(401).json({ message: "Please login first" });
-  }
+  const cookiePresent = hasSessionCookie(req.headers.cookie);
+
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await User.findById(decoded.id);
+    const auth = await initAuth();
+    const session = await auth.api.getSession({
+      headers: fromNodeHeaders(req.headers),
+    });
+
+    if (!session?.user) {
+      return res.status(401).json({
+        message: cookiePresent
+          ? "Invalid or expired session"
+          : "Please login first",
+      });
+    }
+
+    const user = await User.findById(session.user.id);
     if (!user || !user.isActive) {
       return res.status(403).json({ message: "Account is not active" });
     }
+
     req.user = user;
-    next();
+    return next();
   } catch {
-    res.status(401).json({ message: "Invalid or expired session" });
+    return res.status(401).json({
+      message: cookiePresent
+        ? "Invalid or expired session"
+        : "Please login first",
+    });
   }
 };
 

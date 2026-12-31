@@ -1,6 +1,7 @@
 import "dotenv/config";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
+import { ObjectId } from "mongodb";
 import User from "./models/User.js";
 import Store from "./models/Store.js";
 import Product from "./models/Product.js";
@@ -113,22 +114,43 @@ const items = [
   ["Hand Wash", "Household Essentials", "250 ml", 85, 75, 38, "soap"],
 ];
 
+const createCredentialAccount = async (userId, passwordHash) => {
+  const now = new Date();
+  await mongoose.connection.db.collection("account").insertOne({
+    _id: new ObjectId(),
+    userId,
+    accountId: userId.toString(),
+    providerId: "credential",
+    password: passwordHash,
+    createdAt: now,
+    updatedAt: now,
+  });
+};
+
 const run = async () => {
   await mongoose.connect(process.env.MONGODB_URI);
 
   const emails = [adminEmail.toLowerCase(), ...managers.map((m) => m.email)];
   const old = await User.find({ email: { $in: emails } }).select("_id");
   const oldIds = old.map((user) => user._id);
+  const db = mongoose.connection.db;
+  await db.collection("account").deleteMany({ userId: { $in: oldIds } });
+  await db.collection("session").deleteMany({ userId: { $in: oldIds } });
+  await db.collection("verification").deleteMany({
+    value: { $in: oldIds.map((id) => id.toString()) },
+  });
   await Product.deleteMany({ manager: { $in: oldIds } });
   await Store.deleteMany({ manager: { $in: oldIds } });
   await User.deleteMany({ _id: { $in: oldIds } });
 
-  await User.create({
+  const adminHash = await bcrypt.hash(adminPassword, 12);
+  const admin = await User.create({
     name: "FreshLeaf Admin",
     email: adminEmail,
-    password: await bcrypt.hash(adminPassword, 12),
+    password: adminHash,
     role: "admin",
   });
+  await createCredentialAccount(admin._id, adminHash);
 
   const managerHash = await bcrypt.hash(managerPassword, 12);
   const stores = [];
@@ -140,6 +162,7 @@ const run = async () => {
       role: "manager",
       storeName: manager.store,
     });
+    await createCredentialAccount(user._id, managerHash);
     const store = await Store.create({
       name: manager.store,
       manager: user._id,

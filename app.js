@@ -6,8 +6,9 @@ import helmet from "helmet";
 import mongoose from "mongoose";
 import cookieParser from "cookie-parser";
 import mongoSanitize from "express-mongo-sanitize";
-import { rateLimit } from 'express-rate-limit';
-import authRoutes from "./routes/auth.js";
+import { rateLimit } from "express-rate-limit";
+import { toNodeHandler } from "better-auth/node";
+import { initAuth } from "./auth.js";
 import productRoutes from "./routes/products.js";
 import cartRoutes from "./routes/cart.js";
 import wishlistRoutes from "./routes/wishlist.js";
@@ -32,10 +33,26 @@ export const connectDb = () => {
   return connection;
 };
 
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 40,
+  message: { message: "Too many attempts, please try again later" },
+});
+
+let authHandler = null;
+const lazyAuthHandler = async (req, res, next) => {
+  try {
+    const auth = await initAuth();
+    if (!authHandler) authHandler = toNodeHandler(auth);
+    await authHandler(req, res);
+  } catch (error) {
+    next(error);
+  }
+};
+
 app.set("trust proxy", 1);
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
-app.use(express.json({ limit: "10kb" }));
 app.use(cookieParser());
 app.use(mongoSanitize());
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 600 }));
@@ -49,7 +66,8 @@ app.get("/", (req, res) => {
   res.json({ message: "FreshLeaf server is running" });
 });
 
-app.use("/api/auth", authRoutes);
+app.use("/api/auth", authLimiter, lazyAuthHandler);
+app.use(express.json({ limit: "10kb" }));
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/wishlist", wishlistRoutes);
